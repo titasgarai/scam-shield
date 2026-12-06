@@ -3,7 +3,7 @@
 **AI Scam Shield** is a full-stack digital safety analyzer built with **Next.js 15, TypeScript, Tailwind CSS, and Gemini 2.5 Flash**. Paste any suspicious SMS, WhatsApp/Telegram message, email, website link, or fake offer to get a verifiable risk score, plain-English red-flag breakdown, and calm step-by-step safety guidance.
 
 ## Live Demo
-- **Deployed App:** `https://ai-scam-shield.vercel.app` *(update with exact Vercel URL after deploy)*
+- **Deployed App:** https://scam-shield-two-swart.vercel.app
 - **CI Pipeline:** Automated Lint, TypeScript, Vitest (Unit + API + UI), and Next.js Build on GitHub Actions.
 
 ## How It Works (Two-Stage Hybrid Pipeline)
