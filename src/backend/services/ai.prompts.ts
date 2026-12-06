@@ -42,6 +42,20 @@ function formatForensicsForPrompt(forensics: ForensicSummary): string {
   ].join('\n');
 }
 
+const XML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+};
+
+/**
+ * Escapes XML angle brackets and ampersands so untrusted text cannot close
+ * delimiter tags or inject synthetic XML control blocks.
+ */
+export function escapeXmlContent(text: string): string {
+  return text.replace(/[&<>]/g, (char) => XML_ESCAPE_MAP[char] ?? char);
+}
+
 /**
  * Builds the prompt with strict XML boundaries isolating untrusted user input.
  */
@@ -50,7 +64,7 @@ export function buildScamAnalysisPrompt(
   forensics: ForensicSummary
 ): string {
   const senderBlock = request.senderOrUrl
-    ? `<untrusted_sender_or_url>\n${request.senderOrUrl}\n</untrusted_sender_or_url>`
+    ? `<untrusted_sender_or_url>\n${escapeXmlContent(request.senderOrUrl)}\n</untrusted_sender_or_url>`
     : '<untrusted_sender_or_url>Not provided</untrusted_sender_or_url>';
 
   return [
@@ -62,7 +76,7 @@ export function buildScamAnalysisPrompt(
     '=== UNTRUSTED CONTENT TO ANALYZE ===',
     senderBlock,
     '<untrusted_scam_content>',
-    request.content,
+    escapeXmlContent(request.content),
     '</untrusted_scam_content>',
     '',
     'Return ONLY a valid JSON object matching the required schema.',

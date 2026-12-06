@@ -58,12 +58,29 @@ const TEXT_RULES: TextPatternRule[] = [
     detail: 'Pushes users to continue privately on WhatsApp or Telegram where fraud protections are weaker.',
     pattern: /\b(contact\s*(us\s*)?on\s*(whatsapp|telegram)|wa\.me\/|t\.me\/|dm\s*on\s*telegram)\b/i,
   },
+  {
+    code: 'DIGITAL_ARREST_IMPERSONATION',
+    label: 'Law-Enforcement or Digital Arrest Coercion',
+    severity: 'high',
+    weight: 45,
+    detail: 'Impersonates police, CBI, ED, or customs claiming a seized parcel or digital arrest.',
+    pattern: /\b(digital\s*arrest|(cbi|ed|cyber\s*police|narcotics)\s*(case|warrant|summon|officer)|(fedex|dhl|customs)\s*(parcel|package).*(seized|illegal|drugs)|skype\s*verification\s*with\s*police)\b/i,
+  },
+  {
+    code: 'UPI_COLLECT_OR_TAX_REFUND',
+    label: 'Fake UPI Refund or Tax/ID Verification Trap',
+    severity: 'high',
+    weight: 35,
+    detail: 'Tricks users into entering UPI PIN to receive money or claims fake ITR/PAN/Aadhaar refunds.',
+    pattern: /\b(enter\s*upi\s*pin\s*to\s*(receive|claim|get)|scan\s*qr\s*to\s*receive|(itr|income\s*tax)\s*refund.*(link|click|claim)|(pan|aadhaar|aadhar)\s*(will\s*be\s*)?(deactivated|suspended|blocked))\b/i,
+  },
 ];
 
 const BRAND_RULES: BrandDomainRule[] = [
   { brand: 'SBI', mentionPattern: /\b(sbi|state\s*bank\s*of\s*india)\b/i, officialDomains: ['sbi.co.in', 'onlinesbi.sbi'] },
   { brand: 'HDFC Bank', mentionPattern: /\bhdfc\b/i, officialDomains: ['hdfcbank.com'] },
   { brand: 'ICICI Bank', mentionPattern: /\bicici\b/i, officialDomains: ['icicibank.com'] },
+  { brand: 'Axis Bank', mentionPattern: /\baxis\s*bank\b/i, officialDomains: ['axisbank.com'] },
   { brand: 'PayPal', mentionPattern: /\bpaypal\b/i, officialDomains: ['paypal.com'] },
   { brand: 'Amazon', mentionPattern: /\bamazon\b/i, officialDomains: ['amazon.in', 'amazon.com'] },
   { brand: 'Microsoft', mentionPattern: /\bmicrosoft\b/i, officialDomains: ['microsoft.com', 'live.com'] },

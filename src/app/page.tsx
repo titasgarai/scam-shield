@@ -44,7 +44,7 @@ export default function HomePage() {
           </h2>
           <p className="max-w-3xl text-sm leading-relaxed text-shield-muted sm:text-base">
             Paste any suspicious SMS, email, website link, or offer. AI Scam Shield combines
-            deterministic URL & RDAP domain-age forensics with Gemini 2.5 Flash to explain
+            deterministic URL & RDAP domain-age forensics with Gemini 3.5 Flash-Lite to explain
             exactly why content appears risky and what to do next.
           </p>
         </section>
@@ -89,7 +89,7 @@ export default function HomePage() {
 
       <footer className="mt-12 border-t border-slate-200 bg-shield-surface">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-shield-muted">
-          <p>AI Scam Shield — Hybrid Forensic + Gemini 2.5 Flash Digital Safety Assistant.</p>
+          <p>AI Scam Shield — Hybrid Forensic + Gemini 3.5 Flash-Lite Digital Safety Assistant.</p>
           <p>
             Emergency fraud reporting (India): Dial{' '}
             <strong className="text-shield-ink">1930</strong> or visit{' '}

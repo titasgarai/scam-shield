@@ -54,9 +54,12 @@ export interface AiScamAssessment {
   ifAlreadyEngaged: GuidanceStep[];
 }
 
+export type AnalysisMode = 'hybrid_ai' | 'deterministic_fallback';
+
 export interface ScanResponse {
   channel: InputChannel;
   analyzedAt: string;
+  analysisMode?: AnalysisMode;
   forensics: ForensicSummary;
   assessment: AiScamAssessment;
 }

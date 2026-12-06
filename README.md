@@ -1,6 +1,6 @@
 # AI Scam Shield — Detect, Explain & Prevent Digital Scams
 
-**AI Scam Shield** is a full-stack digital safety analyzer built with **Next.js 15, TypeScript, Tailwind CSS, and Gemini 2.5 Flash**. Paste any suspicious SMS, WhatsApp/Telegram message, email, website link, or fake offer to get a verifiable risk score, plain-English red-flag breakdown, and calm step-by-step safety guidance.
+**AI Scam Shield** is a full-stack digital safety analyzer built with **Next.js 15, TypeScript, Tailwind CSS, and Gemini 3.5 Flash-Lite**. Paste any suspicious SMS, WhatsApp/Telegram message, email, website link, or fake offer to get a verifiable risk score, plain-English red-flag breakdown, and calm step-by-step safety guidance.
 
 ## Live Demo
 - **Deployed App:** https://scam-shield-two-swart.vercel.app
@@ -11,7 +11,7 @@
    - **URL & Domain Heuristics:** Extracts links and detects unencrypted HTTP, raw IP hostnames, Punycode homographs (`xn--`), risky TLDs, URL shorteners, `@` redirect traps, excessive subdomains, and phishing keywords.
    - **Social-Engineering Scanner:** Flags OTP/UPI PIN/CVV harvesting, artificial deadline threats, advance-fee traps, off-platform Telegram/WhatsApp redirects, and brand-vs-domain impersonation (e.g., claiming SBI/HDFC while linking to `.xyz`).
    - **SSRF-Guarded RDAP Domain Age:** Queries public RDAP (`rdap.org`) to flag newly registered domains (< 30 days) while blocking private/loopback/metadata IPs and degrading gracefully on unsupported TLDs.
-2. **Gemini 2.5 Flash Explainable Assessment (`src/backend/services/`):**
+2. **Gemini 3.5 Flash-Lite Explainable Assessment (`src/backend/services/`):**
    - Isolates user input inside `<untrusted_scam_content>` XML delimiters to prevent prompt-injection bypasses.
    - Enforces a strict JSON `responseSchema` + Zod output validation with bounded transient-error retry.
    - Returns a calibrated `0–100` risk score, verdict (`Safe`, `Suspicious`, `High Risk`), psychological tactics, verbatim quoted red flags, **"Before You Act"** guidance, and **"Already Clicked or Shared Info?"** recovery steps.

@@ -1,6 +1,9 @@
+import { isSafePublicHost } from '@/backend/lib/ssrf-guard';
+
 export const FETCH_TIMEOUT_MS = 8_000;
 export const TRANSIENT_RETRY_DELAY_MS = 800;
 export const MAX_RETRY_ATTEMPTS = 2;
+const MAX_REDIRECT_HOPS = 3;
 
 const TRANSIENT_PATTERNS = [
   '429',
@@ -51,23 +54,47 @@ export async function withTransientRetry<T>(
   throw lastError;
 }
 
-/**
- * Performs a GET JSON request with an explicit AbortSignal timeout.
- */
-export async function fetchJsonWithTimeout<T>(
-  url: string,
-  timeoutMs = FETCH_TIMEOUT_MS
-): Promise<{ status: number; data: T | null }> {
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+function assertSafeHttpsTarget(rawUrl: string): URL {
+  const parsed = new URL(rawUrl);
+  if (parsed.protocol !== 'https:' || !isSafePublicHost(parsed.hostname)) {
+    throw new Error(`Blocked unsafe outbound target: ${parsed.hostname}`);
+  }
+  return parsed;
+}
 
-  if (!response.ok) {
-    return { status: response.status, data: null };
+/**
+ * Performs a GET JSON request with explicit timeout and SSRF-checked manual
+ * redirect handling (HTTPS-only, public hosts only, capped at 3 hops).
+ */
+export async function fetchJsonWithSsrfGuard<T>(
+  initialUrl: string,
+  timeoutMs = FETCH_TIMEOUT_MS,
+  maxRedirects = MAX_REDIRECT_HOPS
+): Promise<{ status: number; data: T | null }> {
+  let currentUrl = assertSafeHttpsTarget(initialUrl).href;
+
+  for (let hop = 0; hop <= maxRedirects; hop += 1) {
+    const response = await fetch(currentUrl, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get('location');
+      if (!location) return { status: response.status, data: null };
+      currentUrl = assertSafeHttpsTarget(new URL(location, currentUrl).href).href;
+      continue;
+    }
+
+    if (!response.ok) {
+      return { status: response.status, data: null };
+    }
+
+    const data = (await response.json()) as T;
+    return { status: response.status, data };
   }
 
-  const data = (await response.json()) as T;
-  return { status: response.status, data };
+  return { status: 310, data: null };
 }

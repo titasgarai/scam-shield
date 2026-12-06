@@ -1,5 +1,5 @@
 import { TtlCache } from '@/backend/lib/cache';
-import { fetchJsonWithTimeout } from '@/backend/lib/http';
+import { fetchJsonWithSsrfGuard } from '@/backend/lib/http';
 import { isIpv4Literal, isSafePublicHost } from '@/backend/lib/ssrf-guard';
 
 export const NEW_DOMAIN_THRESHOLD_DAYS = 30;
@@ -72,7 +72,7 @@ export async function lookupDomainAge(hostname: string): Promise<DomainAgeResult
 
   try {
     const url = `https://rdap.org/domain/${encodeURIComponent(domain)}`;
-    const { data } = await fetchJsonWithTimeout<RdapResponse>(url, RDAP_TIMEOUT_MS);
+    const { data } = await fetchJsonWithSsrfGuard<RdapResponse>(url, RDAP_TIMEOUT_MS);
     const ageDays = parseRegistrationAgeDays(data?.events);
 
     if (ageDays === null) {

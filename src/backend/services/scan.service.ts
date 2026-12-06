@@ -2,7 +2,12 @@ import { analyzeTextHeuristics } from '@/backend/lib/text-heuristics';
 import { analyzeUrls } from '@/backend/lib/url-heuristics';
 import { lookupDomainAge } from '@/backend/providers/rdap.provider';
 import { generateScamAssessment } from '@/backend/services/ai.service';
+import {
+  buildDeterministicFallback,
+  reconcileAssessmentWithForensics,
+} from '@/backend/services/fallback';
 import type {
+  AnalysisMode,
   ForensicSummary,
   HeuristicSignal,
   ScanRequest,
@@ -46,7 +51,7 @@ async function enrichUrlsWithRdap(
 
 /**
  * Orchestrates the two-stage scan: deterministic URL/text/RDAP forensics
- * followed by Gemini 2.5 Flash explainable assessment.
+ * followed by Gemini 3.5 Flash-Lite explainable assessment with deterministic failover.
  */
 export async function runScamScan(request: ScanRequest): Promise<ScanResponse> {
   const rawUrls = analyzeUrls(request.content, request.senderOrUrl);
@@ -66,11 +71,21 @@ export async function runScamScan(request: ScanRequest): Promise<ScanResponse> {
     signals: [...rdapSignals, ...textResult.signals],
   };
 
-  const assessment = await generateScamAssessment(request, forensics);
+  let analysisMode: AnalysisMode = 'hybrid_ai';
+  let assessment;
+  try {
+    const rawAssessment = await generateScamAssessment(request, forensics);
+    assessment = reconcileAssessmentWithForensics(rawAssessment, forensics);
+  } catch (error: unknown) {
+    console.warn('[scan.service] Gemini unavailable; falling back to deterministic forensics:', error);
+    assessment = buildDeterministicFallback(forensics);
+    analysisMode = 'deterministic_fallback';
+  }
 
   return {
     channel: request.channel,
     analyzedAt: new Date().toISOString(),
+    analysisMode,
     forensics,
     assessment,
   };

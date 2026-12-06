@@ -5,11 +5,11 @@ import { buildScamAnalysisPrompt, SYSTEM_INSTRUCTION } from '@/backend/services/
 import { AI_ASSESSMENT_SCHEMA, parseAiAssessmentJson } from '@/backend/services/ai.schema';
 import type { AiScamAssessment, ForensicSummary, ScanRequest } from '@/shared/types/scan';
 
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const AI_TEMPERATURE = 0.2;
 
 /**
- * Invokes Gemini 2.5 Flash with strict JSON schema output, anti-injection
+ * Invokes Gemini 3.5 Flash-Lite with strict JSON schema output, anti-injection
  * delimiters, and a single bounded retry on transient upstream errors.
  */
 export async function generateScamAssessment(

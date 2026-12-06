@@ -1,10 +1,10 @@
 import type { UrlHeuristicFinding } from '@/shared/types/scan';
 import { isIpv4Literal } from '@/backend/lib/ssrf-guard';
 
-const URL_EXTRACT_REGEX =
-  /\b(?:https?:\/\/|www\.)[^\s<>"{}|\\^`[\]]+/gi;
+const URL_EXTRACT_REGEX = /\b(?:https?:\/\/|www\.)[^\s<>"{}|\\^`[\]]+/gi;
 const BARE_DOMAIN_REGEX =
-  /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}(?:\/[^\s]*)?$/i;
+  /^(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\.)+[a-z]{2,}(?:\/[^\s]*)?$/iu;
+const UNICODE_CONFUSABLE_REGEX = /[\u0400-\u04FF\u0370-\u03FF]/;
 const MAX_URLS_PER_SCAN = 5;
 const MAX_SUBDOMAIN_LABELS = 3;
 const MAX_SCORE = 100;
@@ -33,6 +33,17 @@ function toParsableUrl(candidate: string): URL | null {
   } catch {
     return null;
   }
+}
+
+function detectHomoglyphFlag(host: string, rawUrl: string): string | null {
+  const rawHost = /^(?:https?:\/\/)?([^/?#]+)/i.exec(rawUrl.trim())?.[1] ?? '';
+  if (UNICODE_CONFUSABLE_REGEX.test(rawHost)) {
+    return 'Contains Cyrillic/Greek Unicode lookalike characters (homograph spoofing)';
+  }
+  if (host.includes('xn--')) {
+    return 'Contains Punycode (possible lookalike homograph domain)';
+  }
+  return null;
 }
 
 /**
@@ -74,9 +85,10 @@ function evaluateHostSignals(parsed: URL, rawUrl: string): { score: number; flag
     score += 40;
     flags.push('Uses a raw IP address instead of a domain name');
   }
-  if (host.includes('xn--')) {
+  const homoglyphFlag = detectHomoglyphFlag(host, rawUrl);
+  if (homoglyphFlag) {
     score += 35;
-    flags.push('Contains Punycode (possible lookalike homograph domain)');
+    flags.push(homoglyphFlag);
   }
   if (SHORTENER_HOSTS.has(host)) {
     score += 20;

@@ -4,7 +4,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'AI Scam Shield — Detect, Explain & Prevent Digital Scams',
   description:
-    'Hybrid forensic + Gemini 2.5 Flash analyzer that detects phishing messages, fake websites, fraudulent offers, and social engineering with clear guidance.',
+    'Hybrid forensic + Gemini 3.5 Flash-Lite analyzer that detects phishing messages, fake websites, fraudulent offers, and social engineering with clear guidance.',
 };
 
 export default function RootLayout({

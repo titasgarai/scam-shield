@@ -1,4 +1,7 @@
+'use client';
+
 import { AlertTriangle, Clock, Link2, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import type { ScanResponse, VerdictLevel } from '@/shared/types/scan';
 
 interface VerdictStyle {
@@ -41,11 +44,18 @@ export function VerdictSummary({ data }: VerdictSummaryProps) {
   const { assessment, forensics } = data;
   const style = VERDICT_STYLES[assessment.verdict];
   const { Icon } = style;
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    sectionRef.current?.focus();
+  }, [data.analyzedAt]);
 
   return (
     <section
+      ref={sectionRef}
+      tabIndex={-1}
       aria-label="Threat assessment summary"
-      className={`rounded-2xl border p-5 shadow-sm sm:p-6 ${style.container}`}
+      className={`rounded-2xl border p-5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-shield-primary focus-visible:ring-offset-2 sm:p-6 ${style.container}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
@@ -59,6 +69,11 @@ export function VerdictSummary({ data }: VerdictSummaryProps) {
             <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-shield-ink shadow-sm">
               {assessment.category}
             </span>
+            {data.analysisMode === 'deterministic_fallback' && (
+              <span className="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-xs font-semibold text-shield-muted">
+                Forensic Fallback Mode
+              </span>
+            )}
           </div>
           <p className="max-w-3xl text-base leading-relaxed text-shield-ink">
             {assessment.summary}
@@ -75,7 +90,7 @@ export function VerdictSummary({ data }: VerdictSummaryProps) {
           </p>
           <div
             role="progressbar"
-            aria-label="Overall scam risk score"
+            aria-label={`Risk score: ${assessment.riskScore} out of 100 — ${style.label}`}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={assessment.riskScore}
