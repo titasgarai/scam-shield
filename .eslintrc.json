@@ -1,0 +1,8 @@
+{
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "rules": {
+    "@typescript-eslint/no-explicit-any": "error",
+    "max-lines": ["warn", { "max": 180, "skipBlankLines": true, "skipComments": true }],
+    "complexity": ["warn", 12]
+  }
+}
